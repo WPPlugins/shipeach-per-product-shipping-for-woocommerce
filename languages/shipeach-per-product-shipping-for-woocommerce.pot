@@ -1,0 +1,537 @@
+# Copyright (C) 2026 Emtiaz Zahid
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Shipeach – Per Product Shipping for WooCommerce 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shipeach-per-product-shipping-for-woocommerce\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-10-13T11:34:42+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: shipeach-per-product-shipping-for-woocommerce\n"
+
+#. Plugin Name of the plugin
+#: shipeach-per-product-shipping-for-woocommerce.php
+msgid "Shipeach – Per Product Shipping for WooCommerce"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: shipeach-per-product-shipping-for-woocommerce.php
+msgid "https://emtiazzahid.github.io/plugins/shipeach-per-product-shipping-for-woocommerce/"
+msgstr ""
+
+#. Description of the plugin
+#: shipeach-per-product-shipping-for-woocommerce.php
+msgid "Set a shipping cost on each product and variation, by country, state or postcode. Charge it as its own zone method or add it to your other shipping rates."
+msgstr ""
+
+#. Author of the plugin
+#: shipeach-per-product-shipping-for-woocommerce.php
+msgid "Emtiaz Zahid"
+msgstr ""
+
+#. Author URI of the plugin
+#: shipeach-per-product-shipping-for-woocommerce.php
+msgid "https://github.com/emtiazzahid"
+msgstr ""
+
+#: shipeach-per-product-shipping-for-woocommerce.php:56
+msgid "Shipeach needs WooCommerce to be installed and active."
+msgstr ""
+
+#: src/Admin/Notices.php:84
+msgid "Shipeach is active."
+msgstr ""
+
+#: src/Admin/Notices.php:85
+msgid "Set a shipping cost on a product under Product data → Shipping, then add the \"Per Product Shipping\" method to a shipping zone or add the costs to your other methods."
+msgstr ""
+
+#: src/Admin/Notices.php:87
+msgid "Open the settings"
+msgstr ""
+
+#: src/Admin/Notices.php:88
+msgid "Dismiss"
+msgstr ""
+
+#: src/Admin/Notices.php:98
+#: src/Admin/Tools.php:83
+#: src/Admin/Tools.php:165
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: src/Admin/ProductList.php:47
+msgid "Filter by per-product shipping"
+msgstr ""
+
+#: src/Admin/ProductList.php:51
+msgid "Per-product shipping: any"
+msgstr ""
+
+#: src/Admin/ProductList.php:52
+msgid "Per-product shipping: on"
+msgstr ""
+
+#: src/Admin/ProductList.php:53
+msgid "Per-product shipping: off"
+msgstr ""
+
+#: src/Admin/Settings.php:46
+#: src/Admin/Settings.php:77
+#: src/Admin/Tools.php:57
+#: src/Admin/Tools.php:58
+#: src/Admin/Tools.php:88
+#: src/Shipping/Method.php:27
+msgid "Per Product Shipping"
+msgstr ""
+
+#. translators: 1: link to the shipping zones screen, 2: link to the Tools screen.
+#: src/Admin/Settings.php:70
+#, php-format
+msgid "<strong>How it works.</strong> Turn on per-product shipping under Product data → Shipping on a product (or \"Override shipping rules\" on a variation) and add rules: country, state, postcode, a line cost charged once per cart line and an item cost charged per unit. The most specific matching rule wins: postcode, then state, then country, then \"Any\"; between rules that are equally specific, the first row wins. Then add the \"Per Product Shipping\" method to a %1$s, turn on the option below to add the costs to your other methods, or both. Copy rules between products under %2$s."
+msgstr ""
+
+#: src/Admin/Settings.php:71
+msgid "shipping zone"
+msgstr ""
+
+#: src/Admin/Settings.php:72
+msgid "Tools → Per Product Shipping"
+msgstr ""
+
+#: src/Admin/Settings.php:83
+msgid "Other shipping methods"
+msgstr ""
+
+#: src/Admin/Settings.php:84
+msgid "Add per-product costs to every other shipping method"
+msgstr ""
+
+#: src/Admin/Settings.php:85
+msgid "Each product's matching rule cost is added on top of every other rate offered for the package, such as Flat rate. Free Shipping is never changed."
+msgstr ""
+
+#: src/Admin/Settings.php:91
+#: src/Shipping/Method.php:107
+msgid "Local Pickup"
+msgstr ""
+
+#: src/Admin/Settings.php:92
+msgid "Leave Local Pickup rates unchanged when adding per-product costs to other methods"
+msgstr ""
+
+#: src/Admin/Settings.php:98
+msgid "Uninstall"
+msgstr ""
+
+#: src/Admin/Settings.php:99
+msgid "Keep product rules and settings when the plugin is deleted"
+msgstr ""
+
+#: src/Admin/Tools.php:92
+#: src/Admin/Tools.php:105
+msgid "Copy rules"
+msgstr ""
+
+#: src/Admin/Tools.php:93
+msgid "Copy the per-product shipping rules of one product or variation to others. The targets' own rules are replaced and their per-product shipping is turned on (on a variation: \"Override shipping rules\")."
+msgstr ""
+
+#: src/Admin/Tools.php:98
+msgid "Copy from"
+msgstr ""
+
+#: src/Admin/Tools.php:99
+msgid "Search for a product…"
+msgstr ""
+
+#: src/Admin/Tools.php:102
+msgid "Copy to"
+msgstr ""
+
+#: src/Admin/Tools.php:103
+msgid "Search for products…"
+msgstr ""
+
+#: src/Admin/Tools.php:110
+msgid "Which products have per-product shipping?"
+msgstr ""
+
+#. translators: %d: number of products.
+#: src/Admin/Tools.php:116
+#, php-format
+msgid "%d product has per-product shipping turned on (counting variable products whose variations override)."
+msgid_plural "%d products have per-product shipping turned on (counting variable products whose variations override)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Tools.php:122
+msgid "Show them in the products list"
+msgstr ""
+
+#: src/Admin/Tools.php:126
+msgid "CSV import and export"
+msgstr ""
+
+#: src/Admin/Tools.php:127
+msgid "Import and export run from WP-CLI. Each line is one rule with six columns in this order: product or variation ID, country code, state code, postcode, line cost, item cost. A first line that does not start with a number is skipped as a header. * or a blank country, state or postcode means \"any\", and a blank cost is 0."
+msgstr ""
+
+#: src/Admin/Tools.php:133
+msgid "Exports are written to the shipeach folder inside your uploads directory."
+msgstr ""
+
+#. translators: %d: number of products.
+#: src/Admin/Tools.php:149
+#, php-format
+msgid "Rules copied to %d product."
+msgid_plural "Rules copied to %d products."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Tools.php:150
+msgid "Choose the product to copy from."
+msgstr ""
+
+#: src/Admin/Tools.php:151
+msgid "That product has no per-product shipping rules to copy (turn per-product shipping on for it first)."
+msgstr ""
+
+#: src/Admin/Tools.php:152
+msgid "Choose at least one other product to copy to."
+msgstr ""
+
+#. translators: %d: product id.
+#: src/Cli/Rules.php:65
+#, php-format
+msgid "Per-product shipping is off for product %d; its rules are not used."
+msgstr ""
+
+#. translators: %d: maximum number of rules.
+#: src/Cli/Rules.php:125
+#, php-format
+msgid "A product can have at most %d rules."
+msgstr ""
+
+#. translators: 1: product id, 2: number of rules.
+#: src/Cli/Rules.php:130
+#, php-format
+msgid "Product %1$d now has %2$d rule(s)."
+msgstr ""
+
+#: src/Cli/Rules.php:160
+msgid "Mode must be replace or append."
+msgstr ""
+
+#. translators: 1: number of rules, 2: number of products.
+#: src/Cli/Rules.php:174
+#, php-format
+msgid "Imported %1$d rule(s) for %2$d product(s)."
+msgstr ""
+
+#. translators: 1: number of rules, 2: file path.
+#: src/Cli/Rules.php:200
+#, php-format
+msgid "Exported %1$d rule(s) to %2$s"
+msgstr ""
+
+#. translators: %s: product id.
+#: src/Cli/Rules.php:212
+#, php-format
+msgid "Product %s not found."
+msgstr ""
+
+#. translators: 1: line number, 2: product id.
+#: src/Csv/Importer.php:53
+#, php-format
+msgid "Line %1$d: product %2$d does not exist."
+msgstr ""
+
+#. translators: 1: line number, 2: error.
+#: src/Csv/Importer.php:72
+#, php-format
+msgid "Line %1$d: %2$s"
+msgstr ""
+
+#. translators: 1: product id, 2: maximum number of rules.
+#: src/Csv/Importer.php:83
+#, php-format
+msgid "Product %1$d: only the first %2$d rules were kept."
+msgstr ""
+
+#. translators: %d: line number in the CSV file.
+#: src/Csv/Reader.php:49
+#, php-format
+msgid "Line %d: the first column must be a product or variation ID."
+msgstr ""
+
+#: src/Csv/Reader.php:81
+#: src/Csv/Writer.php:123
+msgid "Could not access the filesystem."
+msgstr ""
+
+#. translators: %s: file name.
+#: src/Csv/Reader.php:85
+#, php-format
+msgid "Cannot read %s."
+msgstr ""
+
+#: src/Csv/Reader.php:88
+msgid "The file is empty or unreadable."
+msgstr ""
+
+#: src/Csv/Writer.php:110
+msgid "Invalid file name."
+msgstr ""
+
+#: src/Csv/Writer.php:117
+msgid "The uploads directory is not available."
+msgstr ""
+
+#: src/Csv/Writer.php:127
+msgid "Could not create the export folder."
+msgstr ""
+
+#: src/Csv/Writer.php:134
+msgid "Could not write the export file."
+msgstr ""
+
+#: src/Plugin.php:115
+msgid "Shipeach"
+msgstr ""
+
+#: src/Plugin.php:116
+msgid "Shipeach does not collect personal data and does not send data to other services. It stores shipping rules on products and, on the shipping line of each order, the shipping cost charged for each product."
+msgstr ""
+
+#: src/Plugin.php:130
+msgid "Settings"
+msgstr ""
+
+#: src/Product/ProductTab.php:57
+#: src/Product/ProductTab.php:200
+#: src/Product/ProductTab.php:206
+msgid "Any"
+msgstr ""
+
+#: src/Product/ProductTab.php:58
+#: src/Product/ProductTab.php:194
+msgid "Any state"
+msgstr ""
+
+#: src/Product/ProductTab.php:59
+#: src/Product/ProductTab.php:142
+#: src/Product/ProductTab.php:194
+#: src/Product/ProductTab.php:200
+msgid "State"
+msgstr ""
+
+#: src/Product/ProductTab.php:82
+#: src/Product/QuickEdit.php:36
+msgid "Per-product shipping"
+msgstr ""
+
+#: src/Product/ProductTab.php:83
+msgid "Charge shipping for this product by destination. Variations use these rules unless they override them."
+msgstr ""
+
+#: src/Product/ProductTab.php:111
+msgid "Override shipping rules"
+msgstr ""
+
+#: src/Product/ProductTab.php:112
+msgid "Use these rules for this variation instead of the parent product's."
+msgstr ""
+
+#: src/Product/ProductTab.php:141
+#: src/Product/ProductTab.php:204
+msgid "Country"
+msgstr ""
+
+#: src/Product/ProductTab.php:143
+#: src/Product/ProductTab.php:206
+msgid "Postcode"
+msgstr ""
+
+#: src/Product/ProductTab.php:144
+#: src/Product/ProductTab.php:207
+msgid "Line cost"
+msgstr ""
+
+#: src/Product/ProductTab.php:145
+#: src/Product/ProductTab.php:208
+msgid "Item cost"
+msgstr ""
+
+#: src/Product/ProductTab.php:146
+#: src/Product/ProductTab.php:209
+msgid "Remove"
+msgstr ""
+
+#: src/Product/ProductTab.php:159
+msgid "Add rule"
+msgstr ""
+
+#: src/Product/ProductTab.php:160
+msgid "Postcode: exact, wildcard (PE*) or range (1000-1999). Line cost is charged once per cart line, item cost per unit. The most specific matching rule wins (postcode, state, country, any); for equally specific rules, the first row wins."
+msgstr ""
+
+#: src/Product/ProductTab.php:187
+msgid "Any country"
+msgstr ""
+
+#. translators: 1: product name, 2: error message.
+#: src/Product/ProductTab.php:290
+#, php-format
+msgid "Per-product shipping for %1$s: %2$s"
+msgstr ""
+
+#: src/Product/QuickEdit.php:39
+#: src/Product/QuickEdit.php:49
+#: src/Product/QuickEdit.php:56
+msgid "— No change —"
+msgstr ""
+
+#: src/Product/QuickEdit.php:40
+msgid "On"
+msgstr ""
+
+#: src/Product/QuickEdit.php:41
+msgid "Off"
+msgstr ""
+
+#: src/Product/QuickEdit.php:47
+msgid "Line cost (any country)"
+msgstr ""
+
+#: src/Product/QuickEdit.php:54
+msgid "Item cost (any country)"
+msgstr ""
+
+#: src/Product/QuickEdit.php:60
+msgid "A cost updates the product's \"Any country\" rule (added if missing; other rules are kept) and turns per-product shipping on unless you choose Off."
+msgstr ""
+
+#. translators: 1: rule number in the table, 2: what is wrong with it.
+#: src/Product/RulesMeta.php:147
+#, php-format
+msgid "Rule %1$d was not saved: %2$s"
+msgstr ""
+
+#. translators: %d: maximum number of rules per product.
+#: src/Product/RulesMeta.php:155
+#, php-format
+msgid "A product can have at most %d rules; the rest were not saved."
+msgstr ""
+
+#. translators: %s: country code.
+#: src/Product/RulesMeta.php:187
+#, php-format
+msgid "\"%s\" is not a country code WooCommerce knows."
+msgstr ""
+
+#: src/Product/RulesMeta.php:194
+msgid "a state needs a country."
+msgstr ""
+
+#. translators: 1: state code or name, 2: country code.
+#: src/Product/RulesMeta.php:200
+#, php-format
+msgid "\"%1$s\" is not a state of %2$s."
+msgstr ""
+
+#. translators: %s: postcode.
+#: src/Product/RulesMeta.php:207
+#, php-format
+msgid "\"%s\" is not a valid postcode, wildcard or range."
+msgstr ""
+
+#: src/Product/RulesMeta.php:214
+msgid "costs must be numbers of 0 or more."
+msgstr ""
+
+#: src/Shipping/Breakdown.php:119
+msgid "Per-product breakdown:"
+msgstr ""
+
+#: src/Shipping/Method.php:28
+msgid "Charges the shipping cost set on each product and variation (Product data → Shipping), by country, state or postcode."
+msgstr ""
+
+#: src/Shipping/Method.php:54
+msgid "Title"
+msgstr ""
+
+#: src/Shipping/Method.php:56
+msgid "The name customers see at checkout."
+msgstr ""
+
+#: src/Shipping/Method.php:57
+msgid "Shipping"
+msgstr ""
+
+#: src/Shipping/Method.php:61
+msgid "Tax status"
+msgstr ""
+
+#: src/Shipping/Method.php:66
+msgid "Taxable"
+msgstr ""
+
+#: src/Shipping/Method.php:67
+msgctxt "Tax status"
+msgid "None"
+msgstr ""
+
+#: src/Shipping/Method.php:71
+msgid "Default line cost"
+msgstr ""
+
+#: src/Shipping/Method.php:74
+msgid "Charged once per cart line for products with per-product shipping on but no rule matching the address."
+msgstr ""
+
+#: src/Shipping/Method.php:80
+msgid "Default item cost"
+msgstr ""
+
+#: src/Shipping/Method.php:83
+msgid "Charged per item (× quantity) for products with per-product shipping on but no rule matching the address."
+msgstr ""
+
+#: src/Shipping/Method.php:89
+msgid "Products without per-product shipping"
+msgstr ""
+
+#: src/Shipping/Method.php:94
+msgid "Charge nothing for them"
+msgstr ""
+
+#: src/Shipping/Method.php:95
+msgid "Do not offer this method"
+msgstr ""
+
+#: src/Shipping/Method.php:97
+msgid "What happens when the cart contains a product whose per-product shipping is off."
+msgstr ""
+
+#: src/Shipping/Method.php:101
+msgid "Free Shipping"
+msgstr ""
+
+#: src/Shipping/Method.php:103
+msgid "Hide Free Shipping when this method applies"
+msgstr ""
+
+#: src/Shipping/Method.php:109
+msgid "Hide Local Pickup when this method applies"
+msgstr ""
+
+#: src/Shipping/Method.php:130
+msgid "Default costs must be numbers of 0 or more."
+msgstr ""

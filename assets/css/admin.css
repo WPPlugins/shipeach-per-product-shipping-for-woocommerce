@@ -1,0 +1,121 @@
+/* Per-product shipping rules table (Product data → Shipping and variations). */
+.shipeach-rules {
+	padding: 6px 12px 12px 12px;
+}
+
+.shipeach-variation .shipeach-rules {
+	padding: 6px 0 0 0;
+}
+
+.shipeach-rules .shipeach-toggle-field {
+	margin: 6px 0 10px 0;
+}
+
+.shipeach-rules .shipeach-toggle-field label {
+	float: none;
+	width: auto;
+	margin: 0 8px 0 0;
+}
+
+#woocommerce-product-data .shipeach-rules .shipeach-toggle-field input[type="checkbox"] {
+	float: none;
+	margin: 0 6px 0 0;
+}
+
+.shipeach-rules .shipeach-toggle-field .description {
+	display: block;
+	margin: 4px 0 0 0;
+}
+
+.shipeach-hidden {
+	display: none;
+}
+
+.shipeach-rules-table {
+	table-layout: fixed;
+	width: 100%;
+}
+
+/* Scoped to the product data box to win over WooCommerce's panel and variation input rules. */
+#woocommerce-product-data .shipeach-rules-table th,
+#woocommerce-product-data .shipeach-rules-table td {
+	padding: 6px 4px;
+	vertical-align: middle;
+}
+
+/* Country, state, postcode, line cost, item cost, remove. */
+.shipeach-rules-table thead th:nth-child(1) {
+	width: 30%;
+}
+
+.shipeach-rules-table thead th:nth-child(2) {
+	width: 22%;
+}
+
+.shipeach-rules-table thead th:nth-child(3) {
+	width: 16%;
+}
+
+.shipeach-rules-table thead th:nth-child(4),
+.shipeach-rules-table thead th:nth-child(5) {
+	width: 11%;
+}
+
+.shipeach-rules-table thead th:nth-child(6) {
+	width: 10%;
+}
+
+#woocommerce-product-data .shipeach-rules-table td select,
+#woocommerce-product-data .shipeach-rules-table td input[type="text"] {
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+	box-sizing: border-box;
+	float: none;
+	margin: 0;
+}
+
+.shipeach-rules-table tfoot td {
+	white-space: normal;
+}
+
+.shipeach-rules-table tfoot td .description {
+	display: block;
+	margin: 6px 0 0 0;
+}
+
+/* Tools screen. */
+.shipeach-tools .card {
+	max-width: 760px;
+}
+
+/* Wide screens: "Copy rules" and the product count side by side, the CSV card below them. */
+@media screen and (min-width: 1200px) {
+
+	.shipeach-tools {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 20px;
+		align-items: start;
+		max-width: 1560px;
+	}
+
+	.shipeach-tools > * {
+		grid-column: 1 / -1;
+	}
+
+	.shipeach-tools > .card {
+		grid-column: auto;
+		max-width: none;
+	}
+
+	.shipeach-tools > .card:last-of-type {
+		grid-column: 1 / -1;
+	}
+}
+
+.shipeach-tools .shipeach-cli {
+	background: #f6f7f7;
+	padding: 10px 12px;
+	overflow-x: auto;
+}
