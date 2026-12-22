@@ -18,7 +18,7 @@ if ( 'yes' === get_option( 'shipeach_keep_data_on_uninstall', 'no' ) ) {
 	return;
 }
 
-foreach ( array( 'shipeach_adjust_enabled', 'shipeach_adjust_skip_pickup', 'shipeach_keep_data_on_uninstall' ) as $shipeach_option ) {
+foreach ( array( 'shipeach_adjust_enabled', 'shipeach_adjust_skip_pickup', 'shipeach_adjust_min_cost', 'shipeach_adjust_max_cost', 'shipeach_keep_data_on_uninstall' ) as $shipeach_option ) {
 	delete_option( $shipeach_option );
 }
 

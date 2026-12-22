@@ -8,6 +8,7 @@
 namespace Shipeach\Admin;
 
 use Shipeach\Shipping\Adjuster;
+use Shipeach\Shipping\Method;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,6 +34,8 @@ final class Settings {
 	public function register_hooks(): void {
 		add_filter( 'woocommerce_get_sections_shipping', array( $this, 'add_section' ) );
 		add_filter( 'woocommerce_get_settings_shipping', array( $this, 'settings' ), 10, 2 );
+		add_filter( 'woocommerce_admin_settings_sanitize_option_' . Adjuster::OPTION_MIN, array( $this, 'sanitize_limit' ) );
+		add_filter( 'woocommerce_admin_settings_sanitize_option_' . Adjuster::OPTION_MAX, array( $this, 'sanitize_limit' ) );
 	}
 
 	/**
@@ -57,6 +60,24 @@ final class Settings {
 	 */
 	public function settings( $settings, $section_id = '' ) {
 		return self::SECTION === $section_id ? self::fields() : $settings;
+	}
+
+	/**
+	 * Validate a minimum or maximum for added costs. Accepts the store's decimal separator; a value
+	 * that is not a number of 0 or more is rejected with an error and the saved value is kept.
+	 *
+	 * @param mixed $value Value cleaned by WooCommerce.
+	 * @return string|null Decimal string, '' for no limit, or null to keep the saved value.
+	 */
+	public function sanitize_limit( $value ): ?string {
+		$cost = Method::parse_cost( $value );
+		if ( null === $cost ) {
+			if ( class_exists( 'WC_Admin_Settings', false ) ) {
+				\WC_Admin_Settings::add_error( __( 'Minimum and maximum costs must be numbers of 0 or more.', 'shipeach-per-product-shipping-for-woocommerce' ) );
+			}
+			return null;
+		}
+		return $cost;
 	}
 
 	/**
@@ -86,6 +107,24 @@ final class Settings {
 				'id'       => Adjuster::OPTION_ENABLED,
 				'type'     => 'checkbox',
 				'default'  => 'no',
+			),
+			array(
+				'title'       => __( 'Minimum added cost', 'shipeach-per-product-shipping-for-woocommerce' ),
+				'desc'        => __( 'Lowest per-product amount added to another method\'s rate for one package. Applies only when the package has a product with per-product shipping. Leave empty for no minimum.', 'shipeach-per-product-shipping-for-woocommerce' ),
+				'id'          => Adjuster::OPTION_MIN,
+				'type'        => 'text',
+				'placeholder' => __( 'No limit', 'shipeach-per-product-shipping-for-woocommerce' ),
+				'default'     => '',
+				'css'         => 'width: 8em;',
+			),
+			array(
+				'title'       => __( 'Maximum added cost', 'shipeach-per-product-shipping-for-woocommerce' ),
+				'desc'        => __( 'Highest per-product amount added to another method\'s rate for one package. The other method\'s own rate is not changed. Leave empty for no maximum.', 'shipeach-per-product-shipping-for-woocommerce' ),
+				'id'          => Adjuster::OPTION_MAX,
+				'type'        => 'text',
+				'placeholder' => __( 'No limit', 'shipeach-per-product-shipping-for-woocommerce' ),
+				'default'     => '',
+				'css'         => 'width: 8em;',
 			),
 			array(
 				'title'   => __( 'Local Pickup', 'shipeach-per-product-shipping-for-woocommerce' ),

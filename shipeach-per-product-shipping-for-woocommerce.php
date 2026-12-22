@@ -3,7 +3,7 @@
  * Plugin Name: Shipeach – Per Product Shipping for WooCommerce
  * Plugin URI: https://emtiazzahid.github.io/plugins/shipeach-per-product-shipping-for-woocommerce/
  * Description: Set a shipping cost on each product and variation, by country, state or postcode. Charge it as its own zone method or add it to your other shipping rates.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 6.6
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHIPEACH_VERSION', '1.0.0' );
+define( 'SHIPEACH_VERSION', '1.1.0' );
 define( 'SHIPEACH_FILE', __FILE__ );
 define( 'SHIPEACH_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SHIPEACH_URL', plugin_dir_url( __FILE__ ) );

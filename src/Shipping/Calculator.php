@@ -22,8 +22,10 @@ final class Calculator {
 	 *
 	 * @param array $package Shipping package (contents, destination).
 	 * @param array $args mode ('method' or 'adjust'), instance_id, default_line, default_item,
-	 *                    unmatched ('nothing' or 'block': what to do with items without per-product shipping).
-	 * @return array{cost: float, breakdown: array<int, float>, blocked: bool}
+	 *                    unmatched ('nothing' or 'block': what to do with items without per-product shipping),
+	 *                    min and max (lowest and highest package cost as decimal strings; '' = no limit).
+	 * @return array{cost: float, breakdown: array<int, float>, blocked: bool, limit: string} limit is
+	 *         'min' or 'max' when that limit changed the cost, else ''.
 	 */
 	public static function calculate( array $package, array $args = array() ): array {
 		$args        = wp_parse_args(
@@ -34,6 +36,8 @@ final class Calculator {
 				'default_line' => '0',
 				'default_item' => '0',
 				'unmatched'    => 'nothing',
+				'min'          => '',
+				'max'          => '',
 			)
 		);
 		$destination = isset( $package['destination'] ) && is_array( $package['destination'] ) ? $package['destination'] : array();
@@ -72,6 +76,7 @@ final class Calculator {
 						'cost'      => 0.0,
 						'breakdown' => array(),
 						'blocked'   => true,
+						'limit'     => '',
 					);
 				}
 				continue;
@@ -116,21 +121,90 @@ final class Calculator {
 		 * @param float $total     Sum of the line costs.
 		 * @param array $breakdown Product or variation id => cost.
 		 * @param array $package   Shipping package.
-		 * @param array $args      mode, instance_id, default_line, default_item, unmatched.
+		 * @param array $args      mode, instance_id, default_line, default_item, unmatched, min, max.
 		 */
-		$total = (float) apply_filters( 'shipeach_package_cost', round( $total, $precision ), $breakdown, $package, $args );
+		$total = max( 0.0, round( (float) apply_filters( 'shipeach_package_cost', round( $total, $precision ), $breakdown, $package, $args ), $precision ) );
+		$limit = '';
+
+		// Limits only bound packages that have at least one product with per-product shipping.
+		if ( $breakdown ) {
+			/**
+			 * Filters the lowest and highest per-product shipping cost of one package, in the store's
+			 * base currency. Multi-currency plugins can convert them here. A value that is not a number
+			 * of 0 or more (for example '') means no limit.
+			 *
+			 * @since 1.1.0
+			 * @param array{min: string, max: string} $limits  Minimum and maximum ('' = none).
+			 * @param array                           $package Shipping package.
+			 * @param array                           $args    mode, instance_id, default_line, default_item, unmatched, min, max.
+			 */
+			list( $min, $max ) = self::limits(
+				apply_filters(
+					'shipeach_cost_limits',
+					array(
+						'min' => (string) $args['min'],
+						'max' => (string) $args['max'],
+					),
+					$package,
+					$args
+				)
+			);
+
+			if ( null !== $min && null !== $max && $max < $min ) {
+				// The maximum wins when it is below the minimum: the package is charged the maximum.
+				$limit = abs( $total - $max ) > 0 ? 'max' : '';
+				$total = $max;
+			} elseif ( null !== $max && $total > $max ) {
+				$total = $max;
+				$limit = 'max';
+			} elseif ( null !== $min && $total < $min ) {
+				$total = $min;
+				$limit = 'min';
+			}
+			$total = round( $total, $precision );
+		}
 
 		return array(
-			'cost'      => max( 0.0, round( $total, $precision ) ),
+			'cost'      => $total,
 			'breakdown' => $breakdown,
 			'blocked'   => false,
+			'limit'     => $limit,
 		);
+	}
+
+	/**
+	 * Minimum and maximum from the filtered limits; anything unusable means no limit.
+	 *
+	 * @param mixed $limits Value returned by the shipeach_cost_limits filter.
+	 * @return array{0: float|null, 1: float|null}
+	 */
+	private static function limits( $limits ): array {
+		if ( ! is_array( $limits ) ) {
+			return array( null, null );
+		}
+		return array( self::limit_value( $limits['min'] ?? '' ), self::limit_value( $limits['max'] ?? '' ) );
+	}
+
+	/**
+	 * A limit as a float, or null when it is not a number of 0 or more.
+	 *
+	 * @param mixed $value Raw limit.
+	 */
+	private static function limit_value( $value ): ?float {
+		if ( is_string( $value ) ) {
+			$value = trim( $value );
+		}
+		if ( ! is_numeric( $value ) || (float) $value < 0 ) {
+			return null;
+		}
+		return (float) $value;
 	}
 
 	/**
 	 * Add a signature of every item's rules to each cart package. WooCommerce caches rates in the
 	 * session under a hash of the package, so any change to a product's flag or rules (from the
 	 * product screen, quick edit, the CSV importer, REST or WP-CLI) produces a new hash and fresh rates.
+	 * The global minimum and maximum for added costs are part of the signature for the same reason.
 	 *
 	 * @param mixed $packages Packages.
 	 * @return mixed
@@ -143,7 +217,7 @@ final class Calculator {
 			if ( ! is_array( $package ) ) {
 				continue;
 			}
-			$parts = array();
+			$parts = array( 'limits:' . (string) get_option( Adjuster::OPTION_MIN, '' ) . ':' . (string) get_option( Adjuster::OPTION_MAX, '' ) );
 			foreach ( (array) ( $package['contents'] ?? array() ) as $cart_item ) {
 				$product = is_array( $cart_item ) ? ( $cart_item['data'] ?? null ) : null;
 				if ( ! $product instanceof \WC_Product ) {

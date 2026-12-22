@@ -85,6 +85,24 @@ class Method extends \WC_Shipping_Method {
 				'desc_tip'          => true,
 				'sanitize_callback' => array( $this, 'sanitize_cost' ),
 			),
+			'min_cost'           => array(
+				'title'             => __( 'Minimum cost', 'shipeach-per-product-shipping-for-woocommerce' ),
+				'type'              => 'text',
+				'placeholder'       => __( 'No limit', 'shipeach-per-product-shipping-for-woocommerce' ),
+				'description'       => __( 'Lowest charge for one package. Applies only when the package has a product with per-product shipping. Leave empty for no minimum.', 'shipeach-per-product-shipping-for-woocommerce' ),
+				'default'           => '',
+				'desc_tip'          => true,
+				'sanitize_callback' => array( $this, 'sanitize_limit' ),
+			),
+			'max_cost'           => array(
+				'title'             => __( 'Maximum cost', 'shipeach-per-product-shipping-for-woocommerce' ),
+				'type'              => 'text',
+				'placeholder'       => __( 'No limit', 'shipeach-per-product-shipping-for-woocommerce' ),
+				'description'       => __( 'Highest charge for one package, however many products it holds. Leave empty for no maximum; 0 makes it free.', 'shipeach-per-product-shipping-for-woocommerce' ),
+				'default'           => '',
+				'desc_tip'          => true,
+				'sanitize_callback' => array( $this, 'sanitize_limit' ),
+			),
 			'unmatched'          => array(
 				'title'       => __( 'Products without per-product shipping', 'shipeach-per-product-shipping-for-woocommerce' ),
 				'type'        => 'select',
@@ -120,6 +138,35 @@ class Method extends \WC_Shipping_Method {
 	 * @throws \Exception When the value is not a non-negative number.
 	 */
 	public function sanitize_cost( $value ): string {
+		$cost = self::parse_cost( $value );
+		if ( null === $cost ) {
+			throw new \Exception( esc_html__( 'Default costs must be numbers of 0 or more.', 'shipeach-per-product-shipping-for-woocommerce' ) );
+		}
+		return $cost;
+	}
+
+	/**
+	 * Sanitize the minimum or maximum cost field.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string Decimal string or '' (no limit).
+	 * @throws \Exception When the value is not a non-negative number.
+	 */
+	public function sanitize_limit( $value ): string {
+		$cost = self::parse_cost( $value );
+		if ( null === $cost ) {
+			throw new \Exception( esc_html__( 'Minimum and maximum costs must be numbers of 0 or more.', 'shipeach-per-product-shipping-for-woocommerce' ) );
+		}
+		return $cost;
+	}
+
+	/**
+	 * A cost typed in the admin (the store's decimal separator allowed) as a decimal string, '' when
+	 * empty, or null when it is not a number of 0 or more.
+	 *
+	 * @param mixed $value Raw value.
+	 */
+	public static function parse_cost( $value ): ?string {
 		$value = is_scalar( $value ) ? trim( (string) $value ) : '';
 		if ( '' === $value ) {
 			return '';
@@ -127,7 +174,7 @@ class Method extends \WC_Shipping_Method {
 		$separator = wc_get_price_decimal_separator();
 		$candidate = ( '.' !== $separator && '' !== $separator ) ? str_replace( $separator, '.', $value ) : $value;
 		if ( ! preg_match( '/^(\d+(\.\d*)?|\.\d+)$/', $candidate ) ) {
-			throw new \Exception( esc_html__( 'Default costs must be numbers of 0 or more.', 'shipeach-per-product-shipping-for-woocommerce' ) );
+			return null;
 		}
 		return (string) wc_format_decimal( $candidate );
 	}
@@ -146,6 +193,8 @@ class Method extends \WC_Shipping_Method {
 				'default_line' => (string) $this->get_option( 'default_line_cost', '' ),
 				'default_item' => (string) $this->get_option( 'default_item_cost', '' ),
 				'unmatched'    => 'block' === $this->get_option( 'unmatched', 'nothing' ) ? 'block' : 'nothing',
+				'min'          => (string) $this->get_option( 'min_cost', '' ),
+				'max'          => (string) $this->get_option( 'max_cost', '' ),
 			)
 		);
 		if ( $result['blocked'] ) {
@@ -158,7 +207,7 @@ class Method extends \WC_Shipping_Method {
 				'label'     => $this->title,
 				'cost'      => $result['cost'],
 				'package'   => $package,
-				'meta_data' => $result['breakdown'] ? array( Breakdown::META_KEY => Breakdown::format( $result['breakdown'] ) ) : array(),
+				'meta_data' => Breakdown::rate_meta( $result ),
 			)
 		);
 	}

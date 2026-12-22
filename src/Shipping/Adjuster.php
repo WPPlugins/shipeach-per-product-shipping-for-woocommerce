@@ -18,6 +18,8 @@ final class Adjuster {
 
 	const OPTION_ENABLED     = 'shipeach_adjust_enabled';
 	const OPTION_SKIP_PICKUP = 'shipeach_adjust_skip_pickup';
+	const OPTION_MIN         = 'shipeach_adjust_min_cost';
+	const OPTION_MAX         = 'shipeach_adjust_max_cost';
 	const PICKUP_METHODS     = array( 'local_pickup', 'pickup_location' );
 
 	/**
@@ -105,8 +107,16 @@ final class Adjuster {
 				continue;
 			}
 			if ( null === $result ) {
-				$result = Calculator::calculate( $package, array( 'mode' => 'adjust' ) );
-				if ( ! $result['breakdown'] || $result['cost'] <= 0 ) {
+				$result = Calculator::calculate(
+					$package,
+					array(
+						'mode' => 'adjust',
+						'min'  => (string) get_option( self::OPTION_MIN, '' ),
+						'max'  => (string) get_option( self::OPTION_MAX, '' ),
+					)
+				);
+				// Nothing to add and nothing to say (a limit that made the extra 0 is still noted).
+				if ( ! $result['breakdown'] || ( $result['cost'] <= 0 && '' === $result['limit'] ) ) {
 					return $rates;
 				}
 			}
@@ -119,8 +129,10 @@ final class Adjuster {
 			}
 			$rate->set_cost( (string) wc_format_decimal( (float) $rate->get_cost() + $extra, wc_get_rounding_precision() ) );
 			$rate->set_taxes( $taxes );
-			// @phpstan-ignore argument.type (WC_Shipping_Rate stores arrays too; they reach the order item as an array.)
-			$rate->add_meta_data( Breakdown::META_KEY, Breakdown::format( $result['breakdown'] ) );
+			foreach ( Breakdown::rate_meta( $result ) as $meta_key => $meta_value ) {
+				// @phpstan-ignore argument.type (WC_Shipping_Rate stores arrays too; they reach the order item as an array.)
+				$rate->add_meta_data( $meta_key, $meta_value );
+			}
 		}
 		return $rates;
 	}

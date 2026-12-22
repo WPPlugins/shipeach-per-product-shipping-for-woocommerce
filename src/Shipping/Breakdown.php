@@ -19,6 +19,12 @@ final class Breakdown {
 	const META_KEY = '_shipeach_breakdown';
 
 	/**
+	 * Rate and order item meta set when a minimum or maximum changed the package cost:
+	 * array{limit: 'min'|'max', amount: string}.
+	 */
+	const LIMIT_META_KEY = '_shipeach_limit';
+
+	/**
 	 * Hooks.
 	 */
 	public function register_hooks(): void {
@@ -57,7 +63,7 @@ final class Breakdown {
 				$kept = array();
 				foreach ( $rate['meta_data'] as $meta ) {
 					$key = is_array( $meta ) ? ( $meta['key'] ?? '' ) : ( is_object( $meta ) ? ( $meta->key ?? '' ) : '' );
-					if ( self::META_KEY !== $key ) {
+					if ( ! in_array( $key, array( self::META_KEY, self::LIMIT_META_KEY ), true ) ) {
 						$kept[] = $meta;
 					}
 				}
@@ -71,6 +77,26 @@ final class Breakdown {
 			$response->set_data( $data );
 		}
 		return $response;
+	}
+
+	/**
+	 * Rate meta for a calculator result: the breakdown, plus the limit note when a limit changed the cost.
+	 *
+	 * @param array $result Calculator::calculate() result.
+	 * @return array<string, array<int|string, string>>
+	 */
+	public static function rate_meta( array $result ): array {
+		$meta = array();
+		if ( ! empty( $result['breakdown'] ) && is_array( $result['breakdown'] ) ) {
+			$meta[ self::META_KEY ] = self::format( $result['breakdown'] );
+		}
+		if ( isset( $result['limit'] ) && in_array( $result['limit'], array( 'min', 'max' ), true ) ) {
+			$meta[ self::LIMIT_META_KEY ] = array(
+				'limit'  => $result['limit'],
+				'amount' => (string) wc_format_decimal( (float) ( $result['cost'] ?? 0 ), wc_get_price_decimals() ),
+			);
+		}
+		return $meta;
 	}
 
 	/**
@@ -96,6 +122,7 @@ final class Breakdown {
 	public function hide_key( $keys ) {
 		if ( is_array( $keys ) ) {
 			$keys[] = self::META_KEY;
+			$keys[] = self::LIMIT_META_KEY;
 		}
 		return $keys;
 	}
@@ -111,14 +138,38 @@ final class Breakdown {
 			return;
 		}
 		$text = self::describe( $item->get_meta( self::META_KEY, true ) );
-		if ( '' === $text ) {
-			return;
+		if ( '' !== $text ) {
+			printf(
+				'<p class="shipeach-breakdown"><strong>%1$s</strong> %2$s</p>',
+				esc_html__( 'Per-product breakdown:', 'shipeach-per-product-shipping-for-woocommerce' ),
+				esc_html( $text )
+			);
 		}
-		printf(
-			'<p class="shipeach-breakdown"><strong>%1$s</strong> %2$s</p>',
-			esc_html__( 'Per-product breakdown:', 'shipeach-per-product-shipping-for-woocommerce' ),
-			esc_html( $text )
-		);
+		$note = self::describe_limit( $item->get_meta( self::LIMIT_META_KEY, true ) );
+		if ( '' !== $note ) {
+			printf( '<p class="shipeach-limit">%s</p>', esc_html( $note ) );
+		}
+	}
+
+	/**
+	 * "Maximum per-order shipping applied: 250.00" from the stored limit meta.
+	 *
+	 * @param mixed $limit Stored meta value.
+	 */
+	public static function describe_limit( $limit ): string {
+		if ( ! is_array( $limit ) || ! isset( $limit['limit'], $limit['amount'] ) ) {
+			return '';
+		}
+		$amount = wc_format_localized_price( (string) wc_format_decimal( (float) $limit['amount'], wc_get_price_decimals() ) );
+		if ( 'max' === $limit['limit'] ) {
+			/* translators: %s: amount, e.g. 250.00 */
+			return sprintf( __( 'Maximum per-order shipping applied: %s', 'shipeach-per-product-shipping-for-woocommerce' ), $amount );
+		}
+		if ( 'min' === $limit['limit'] ) {
+			/* translators: %s: amount, e.g. 8.00 */
+			return sprintf( __( 'Minimum per-order shipping applied: %s', 'shipeach-per-product-shipping-for-woocommerce' ), $amount );
+		}
+		return '';
 	}
 
 	/**

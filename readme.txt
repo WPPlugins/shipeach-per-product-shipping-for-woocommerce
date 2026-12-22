@@ -4,7 +4,7 @@ Tags: per product shipping, shipping cost per product, product shipping, shippin
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,7 @@ Shipeach is an independent plugin and is not affiliated with WooCommerce or Auto
 * **Most specific rule wins.** A postcode rule beats a state rule, which beats a country rule, which beats an "any" rule. Between rules that are equally specific, the first row in the table wins.
 * **"Per Product Shipping" zone method.** Add it to any shipping zone. Settings: Title, Tax status, Default line cost and Default item cost (used for products with per-product shipping on but no rule matching the address), "Products without per-product shipping" (charge nothing for them, or do not offer the method), "Hide Free Shipping when this method applies" and "Hide Local Pickup when this method applies". The rate is the sum of every line's line cost plus item cost × quantity.
 * **Or add the costs to your other methods.** Under WooCommerce → Settings → Shipping → Per Product Shipping, "Add per-product costs to every other shipping method" adds the package's per-product cost to every other rate offered for the package, such as Flat rate. Free Shipping is never changed, Local Pickup is left unchanged unless you untick that option, and taxes are recalculated for taxable rates. The zone method and this option can be used together; the Per Product Shipping rate itself is not increased.
+* **Minimum and maximum per package.** Set a lowest and a highest per-product shipping charge for one package, so five sofas don't cost five full freight fees and one packet of seeds doesn't ship for 0.50. The zone method has "Minimum cost" and "Maximum cost"; the option that adds costs to other methods has its own "Minimum added cost" and "Maximum added cost". Empty means no limit and a maximum of 0 makes it free. When a limit changes the charge, the admin order screen says so, for example "Maximum per-order shipping applied: 250.00".
 * **Breakdown on the order.** The order's shipping line stores which product cost what. The admin order screen shows it as "Per-product breakdown: Product A 9.00, Product B 4.00". Customers do not see it.
 * **Quick edit and bulk edit.** From the products list, turn per-product shipping on or off and set the line and item cost of the "Any country" rule for one or many products.
 * **Tools → Per Product Shipping.** Copy the rules of one product or variation to other products and variations in one form, and see how many products use per-product shipping with a link to the products list filtered to them. The products list also gets a "Per-product shipping: on / off" filter.
@@ -46,9 +47,9 @@ Rates are calculated on the server, so the classic cart and checkout, the block 
 
 = Developers =
 
-Filters: `shipeach_rules_for_product` (the rules used for a cart item), `shipeach_rule_matches` (whether a rule applies, for example quantity or weight tiers), `shipeach_rule_cost` (the cost of one cart line), `shipeach_package_cost` (the total for a package), `shipeach_import_rows` (CSV rows before import).
+Filters: `shipeach_rules_for_product` (the rules used for a cart item), `shipeach_rule_matches` (whether a rule applies, for example quantity or weight tiers), `shipeach_rule_cost` (the cost of one cart line), `shipeach_package_cost` (the total for a package), `shipeach_cost_limits` (the minimum and maximum for a package, applied after `shipeach_package_cost`), `shipeach_import_rows` (CSV rows before import).
 Action: `shipeach_after_import`.
-The order shipping line meta `_shipeach_breakdown` holds product or variation ID → cost.
+The order shipping line meta `_shipeach_breakdown` holds product or variation ID → cost; `_shipeach_limit` (`limit` = `min` or `max`, `amount`) is set when a minimum or maximum changed the charge.
 
 = More plugins by Emtiaz Zahid =
 
@@ -90,9 +91,13 @@ With the "Per Product Shipping" zone method, the "Products without per-product s
 
 Adding per-product costs to other methods never changes Free Shipping rates, and leaves Local Pickup unchanged unless you untick "Leave Local Pickup rates unchanged". The "Per Product Shipping" zone method has its own options to hide Free Shipping and Local Pickup whenever it is offered.
 
+= Can I cap shipping for a large order? =
+
+Yes, per package. For the "Per Product Shipping" zone method, open the method's settings in the shipping zone and fill in "Maximum cost" (and, if you like, "Minimum cost"). When you add per-product costs to other methods instead, use "Minimum added cost" and "Maximum added cost" under WooCommerce → Settings → Shipping → Per Product Shipping; these bound only the amount Shipeach adds, so Flat rate 10 with a maximum added cost of 50 is charged at most 60. Leave a field empty for no limit; a maximum of 0 is a real limit (nothing is charged or added). If the maximum is lower than the minimum, the maximum is charged. Limits apply only when the package contains at least one product with per-product shipping, so a cart of other products is never lifted to the minimum. The per-product breakdown on the order still shows each product's own cost, with a line saying which limit was applied.
+
 = Does it work with multi-currency plugins? =
 
-Costs are entered and calculated in your store's base currency. Shipeach does not convert them itself; a multi-currency plugin or a small snippet can convert each line's cost with the `shipeach_rule_cost` filter.
+Costs are entered and calculated in your store's base currency. Shipeach does not convert them itself; a multi-currency plugin or a small snippet can convert each line's cost with the `shipeach_rule_cost` filter, and the minimum and maximum with the `shipeach_cost_limits` filter.
 
 = How do I import rules from a CSV file? =
 
@@ -114,13 +119,22 @@ No. It makes no outbound requests and uses no external service. It charges the c
 4. The cart charges each product's shipping, and a mixed cart adds them up in one rate.
 5. Or add per-product costs on top of Flat rate and your other shipping methods.
 6. Copy rules between products and find every product that uses per-product shipping.
+7. Set a minimum and a maximum for the per-product costs added to your other shipping methods.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: minimum and maximum shipping per order. The "Per Product Shipping" method has Minimum cost and Maximum cost fields, and the added costs for other methods have their own pair under WooCommerce → Settings → Shipping → Per Product Shipping. The limits apply only when the package has a product with per-product shipping.
+* New: when a limit changes the total, the order's shipping line in wp-admin says so next to the per-product breakdown.
+* New: `shipeach_cost_limits` filter for multi-currency plugins and custom conditions.
 
 = 1.0.0 =
 * Initial release: product and variation rules by country, state and postcode, the "Per Product Shipping" zone method, adding per-product costs to other methods, order breakdown, quick and bulk edit, Tools screen and WP-CLI import, export, list and set.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds optional minimum and maximum shipping per order. Nothing changes until you fill in a limit.
 
 = 1.0.0 =
 Initial release.
